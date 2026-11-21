@@ -1,5 +1,7 @@
 # mod-temucraft-pvp
 
+> **This module has moved into [mod-temucraft-challenges](https://github.com/Temucraft/mod-temucraft-challenges).** This repository is kept read-only for its history. Don't install both: use mod-temucraft-challenges.
+
 PvP while leveling.
 
 - **Honorable kills give experience:** a share of your level's experience for every player you kill who isn't grey
