@@ -12,12 +12,15 @@
 // - Close games: everyone in a battleground that ended close gets extra marks of that battleground
 //   (Warsong Gulch, Arathi Basin, Eye of the Storm: the losers reached most of the winners' score; Alterac Valley:
 //   the winners had few reinforcements left).
+// - Marks of Valor (Temucraft.PvP.Token.*): a PvP currency for honorable kills, battlegrounds and arena wins, spent
+//   with the Valor Quartermaster (data/sql) on PvP consumables and cosmetic looks only.
 
 #include "Battleground.h"
 #include "Chat.h"
 #include "Config.h"
 #include "Formulas.h"
 #include "GameTime.h"
+#include "ObjectMgr.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "TemucraftModuleText.h"
@@ -41,6 +44,10 @@ namespace
         uint32 closeMarks = 1;           // 0 = off
         float closePct = 60.0f;          // loser's score as % of the winner's
         uint32 closeAV = 150;            // Alterac Valley: winners' reinforcements left at most
+        bool token = true;
+        uint32 tokenItem = 609200;
+        uint32 tokenKill = 1, tokenBgWin = 10, tokenBgLoss = 3, tokenArenaWin = 8, tokenArenaLoss = 0;
+        bool tokenArenaRatedOnly = false;
     } cfg;
 
     // killer -> victim -> when
@@ -56,6 +63,22 @@ namespace
         cfg.closeMarks = sConfigMgr->GetOption<uint32>("Temucraft.PvP.CloseGame.Marks", 1);
         cfg.closePct = sConfigMgr->GetOption<float>("Temucraft.PvP.CloseGame.Percent", 60.0f);
         cfg.closeAV = sConfigMgr->GetOption<uint32>("Temucraft.PvP.CloseGame.AlteracReinforcements", 150);
+        cfg.token = sConfigMgr->GetOption<bool>("Temucraft.PvP.Token.Enable", true);
+        cfg.tokenItem = sConfigMgr->GetOption<uint32>("Temucraft.PvP.Token.Item", 609200);
+        cfg.tokenKill = sConfigMgr->GetOption<uint32>("Temucraft.PvP.Token.HonorableKill", 1);
+        cfg.tokenBgWin = sConfigMgr->GetOption<uint32>("Temucraft.PvP.Token.BattlegroundWin", 10);
+        cfg.tokenBgLoss = sConfigMgr->GetOption<uint32>("Temucraft.PvP.Token.BattlegroundLoss", 3);
+        cfg.tokenArenaWin = sConfigMgr->GetOption<uint32>("Temucraft.PvP.Token.ArenaWin", 8);
+        cfg.tokenArenaLoss = sConfigMgr->GetOption<uint32>("Temucraft.PvP.Token.ArenaLoss", 0);
+        cfg.tokenArenaRatedOnly = sConfigMgr->GetOption<bool>("Temucraft.PvP.Token.ArenaRatedOnly", false);
+    }
+
+    // Marks of Valor; AddItem tells the player what they got
+    void GiveMarks(Player* p, uint32 count)
+    {
+        if (!cfg.enable || !cfg.token || !count || !p || !cfg.tokenItem || !sObjectMgr->GetItemTemplate(cfg.tokenItem))
+            return;
+        p->AddItem(cfg.tokenItem, count);
     }
 
     bool CanLevel(Player* p)
@@ -105,7 +128,14 @@ public:
 class TemucraftPvP_Player : public PlayerScript
 {
 public:
-    TemucraftPvP_Player() : PlayerScript("TemucraftPvP_Player", { PLAYERHOOK_ON_PVP_KILL, PLAYERHOOK_ON_LOGOUT }) { }
+    TemucraftPvP_Player() : PlayerScript("TemucraftPvP_Player", { PLAYERHOOK_ON_PVP_KILL, PLAYERHOOK_ON_LOGOUT, PLAYERHOOK_ON_VICTIM_REWARD_AFTER }) { }
+
+    // every player who gets honor for a kill (the core already left out grey and repeated kills)
+    void OnPlayerVictimRewardAfter(Player* player, Player* /*victim*/, uint32& /*killerTitle*/, int32& /*victimRank*/, float& honor) override
+    {
+        if (honor > 0.0f)
+            GiveMarks(player, cfg.tokenKill);
+    }
 
     void OnPlayerPVPKill(Player* killer, Player* killed) override
     {
@@ -135,9 +165,17 @@ public:
 
     void OnBattlegroundEndReward(Battleground* bg, Player* player, TeamId winner) override
     {
-        if (!cfg.enable || !bg || !player || bg->isArena())
+        if (!cfg.enable || !bg || !player)
             return;
         bool const won = winner != TEAM_NEUTRAL && player->GetBgTeamId() == winner;
+        if (bg->isArena())
+        {
+            if (!cfg.tokenArenaRatedOnly || bg->isRated())
+                GiveMarks(player, won ? cfg.tokenArenaWin : cfg.tokenArenaLoss);
+            return;
+        }
+        if (winner != TEAM_NEUTRAL)
+            GiveMarks(player, won ? cfg.tokenBgWin : cfg.tokenBgLoss);
         if (CanLevel(player))
             if (uint32 xp = LevelShare(player, won ? cfg.bgWinPct : cfg.bgLossPct))
             {

@@ -37,3 +37,59 @@ Temucraft.PvP.BattlegroundXP.Loss = 5
 Temucraft.PvP.CloseGame.Marks = 1
 Temucraft.PvP.CloseGame.Percent = 60
 Temucraft.PvP.CloseGame.AlteracReinforcements = 150
+
+#
+#    Temucraft.PvP.Token.Enable
+#        Description: Marks of Valor: a PvP currency spent with the Valor Quartermaster on PvP consumables and cosmetic looks.
+#        Default:     1
+
+Temucraft.PvP.Token.Enable = 1
+
+#
+#    Temucraft.PvP.Token.Item
+#        Description: The Mark of Valor item. Must match data/sql.
+#        Default:     609200
+
+Temucraft.PvP.Token.Item = 609200
+
+#
+#    Temucraft.PvP.Token.HonorableKill
+#        Description: Marks for each honorable kill (every player who gets honor for it).
+#        Default:     1
+
+Temucraft.PvP.Token.HonorableKill = 1
+
+#
+#    Temucraft.PvP.Token.BattlegroundWin
+#        Description: Marks for each player on the winning side of a battleground.
+#        Default:     10
+
+Temucraft.PvP.Token.BattlegroundWin = 10
+
+#
+#    Temucraft.PvP.Token.BattlegroundLoss
+#        Description: Marks for each player on the losing side of a battleground.
+#        Default:     3
+
+Temucraft.PvP.Token.BattlegroundLoss = 3
+
+#
+#    Temucraft.PvP.Token.ArenaWin
+#        Description: Marks for each player on the winning arena team.
+#        Default:     8
+
+Temucraft.PvP.Token.ArenaWin = 8
+
+#
+#    Temucraft.PvP.Token.ArenaLoss
+#        Description: Marks for each player on the losing arena team.
+#        Default:     0
+
+Temucraft.PvP.Token.ArenaLoss = 0
+
+#
+#    Temucraft.PvP.Token.ArenaRatedOnly
+#        Description: 1 = only rated arena matches give marks.
+#        Default:     0
+
+Temucraft.PvP.Token.ArenaRatedOnly = 0
